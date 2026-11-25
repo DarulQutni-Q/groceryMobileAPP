@@ -22,7 +22,7 @@ class AdminApi {
     if (defined.isNotEmpty) return defined;
     final origin = Uri.base.origin;
     if (origin.startsWith('http')) return origin;
-    return 'http://43.173.52.180:8001';
+    return 'http://16.16.196.20:8001';
   }
 
   final Dio _dio;
