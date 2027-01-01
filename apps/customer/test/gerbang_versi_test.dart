@@ -35,8 +35,11 @@ Future<void> _pump(WidgetTester tester, bool wajib) async {
       return _json({
         'aplikasi': 'customer',
         'versi_saat_ini': '0.1.0',
-        'versi_minimum': '0.2.0',
+        'versi_minimum': wajib ? '0.2.0' : '0.1.0',
         'wajib_update': wajib,
+        'versi_terbaru': '0.2.0',
+        'url_unduh': 'https://example.com/gardenmart-customer.apk',
+        'ada_versi_baru': true,
       });
     }
     return _json({'detail': 'Tidak ditemukan'}, 404);
@@ -81,9 +84,10 @@ void main() {
     expect(find.text('Aplikasi jalan'), findsNothing);
   });
 
-  testWidgets('tidak wajib update menampilkan aplikasi', (tester) async {
+  testWidgets('ada versi baru menampilkan popup update', (tester) async {
     await _pump(tester, false);
     expect(find.text('Aplikasi jalan'), findsOneWidget);
-    expect(find.text('Versi aplikasi sudah kedaluwarsa'), findsNothing);
+    expect(find.text('Update tersedia'), findsOneWidget);
+    expect(find.text('Update sekarang'), findsOneWidget);
   });
 }

@@ -6,6 +6,7 @@ import 'package:grocery_shared/shared.dart';
 import 'core/theme.dart';
 import 'features/auth/application/auth_provider.dart';
 import 'features/auth/presentation/auth_page.dart';
+import 'features/auth/presentation/gerbang_versi.dart';
 import 'features/auth/presentation/reset_pages.dart';
 import 'features/auth/presentation/reset_verify_page.dart';
 import 'features/auth/presentation/splash_page.dart';
@@ -46,6 +47,17 @@ class _CustomerAppState extends ConsumerState<CustomerApp> {
         keranjangStorageProvider.overrideWithValue(ref.watch(storageProvider)),
       ],
       child: MaterialApp(
+        // GerbangVersi wajib di dalam MaterialApp: popup update memakai
+        // showDialog yang butuh Navigator. Di luar MaterialApp dialognya
+        // gagal tampil diam-diam.
+        builder: (context, child) => GerbangVersi(
+          aplikasi: 'customer',
+          versiSaatIni: const String.fromEnvironment(
+            'APP_VERSION',
+            defaultValue: '0.1.0',
+          ),
+          child: child ?? const SizedBox.shrink(),
+        ),
         title: 'GardenMart',
         debugShowCheckedModeBanner: false,
         scaffoldMessengerKey: messenger,

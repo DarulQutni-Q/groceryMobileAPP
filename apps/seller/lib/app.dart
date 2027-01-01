@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/seller_theme.dart';
 import 'features/auth/application/auth_provider.dart';
 import 'features/auth/presentation/account_form.dart';
+import 'features/auth/presentation/gerbang_versi.dart';
 import 'features/auth/presentation/forgot_password_screen.dart';
 import 'features/auth/presentation/otp_screen.dart';
 import 'features/auth/presentation/new_password_screen.dart';
@@ -17,6 +18,16 @@ class SellerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    // GerbangVersi wajib di dalam MaterialApp supaya popup update
+    // punya Navigator untuk showDialog.
+    builder: (context, child) => GerbangVersi(
+      aplikasi: 'seller',
+      versiSaatIni: const String.fromEnvironment(
+        'APP_VERSION',
+        defaultValue: '1.0.0',
+      ),
+      child: child ?? const SizedBox.shrink(),
+    ),
     debugShowCheckedModeBanner: false,
     title: 'Daclanari Grocery',
     theme: sellerTheme(),
