@@ -1,0 +1,110 @@
+name: Rilis APK
+
+# Build APK customer + seller flavor dev, tanda tangan satu keystore
+# bersama dari secret, lalu naik ke GitHub Release. Aplikasi lama
+# mengunduh APK dari Release lewat popup update (install menimpa).
+#
+# Secret yang wajib diisi pemilik repo di Settings > Secrets:
+#   KEYSTORE_BASE64    isi file keystore rilis, di-encode base64
+#   KEYSTORE_PASSWORD  password keystore
+#   KEY_ALIAS          alias kunci
+#   KEY_PASSWORD       password kunci
+# Tanpa secret itu workflow sengaja gagal. APK debug-signed dari
+# mesin berbeda tidak bisa update menimpa satu sama lain.
+
+on:
+  workflow_dispatch:
+    inputs:
+      versi_customer:
+        description: "Versi customer, contoh 0.1.1"
+        required: true
+        default: "0.1.1"
+      build_customer:
+        description: "Build number customer, harus naik tiap rilis"
+        required: true
+        default: "2"
+      versi_seller:
+        description: "Versi seller, contoh 1.0.1"
+        required: true
+        default: "1.0.1"
+      build_seller:
+        description: "Build number seller, harus naik tiap rilis"
+        required: true
+        default: "2"
+
+permissions:
+  contents: write
+
+jobs:
+  rilis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan keystore rilis
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "Secret KEYSTORE_BASE64 belum diisi. Rilis dibatalkan"
+            echo "supaya tidak menghasilkan APK debug-signed."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/rilis.keystore"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/rilis.keystore" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build APK customer
+        working-directory: apps/customer
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          flutter pub get
+          flutter build apk --flavor dev --release \
+            --build-name "${{ inputs.versi_customer }}" \
+            --build-number "${{ inputs.build_customer }}" \
+            --dart-define=APP_VERSION=${{ inputs.versi_customer }}
+
+      - name: Build APK seller
+        working-directory: apps/seller
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          flutter pub get
+          flutter build apk --flavor dev --release \
+            --build-name "${{ inputs.versi_seller }}" \
+            --build-number "${{ inputs.build_seller }}" \
+            --dart-define=APP_VERSION=${{ inputs.versi_seller }}
+
+      - name: Kumpulkan APK
+        run: |
+          mkdir -p dist
+          cp apps/customer/build/app/outputs/flutter-apk/app-dev-release.apk \
+            dist/gardenmart-customer.apk
+          cp apps/seller/build/app/outputs/flutter-apk/app-dev-release.apk \
+            dist/daclanari-seller.apk
+          ls -lh dist
+
+      - name: Buat GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="rilis-${{ github.run_number }}"
+          gh release create "$TAG" dist/gardenmart-customer.apk \
+            dist/daclanari-seller.apk \
+            --title "Rilis customer ${{ inputs.versi_customer }} seller ${{ inputs.versi_seller }}" \
+            --notes "APK flavor dev. Setelah rilis ini, atur versi terbaru dan URL unduh di backend (PATCH /admin/versi-minimum) supaya popup update muncul di aplikasi lama. URL asset: https://github.com/${{ github.repository }}/releases/download/$TAG/gardenmart-customer.apk dan https://github.com/${{ github.repository }}/releases/download/$TAG/daclanari-seller.apk"
+          echo "Tag rilis: $TAG"
