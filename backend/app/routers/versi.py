@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.services.versi import minimum_efektif, wajib_update
+from app.services.versi import minimum_efektif, nilai_pengaturan, wajib_update
 
 router = APIRouter(tags=["Versi"])
 
@@ -31,9 +31,28 @@ def cek_versi_minimum(
         if aplikasi == "customer"
         else settings.versi_minimum_seller,
     )
+    terbaru = nilai_pengaturan(
+        db,
+        f"versi_terbaru_{aplikasi}",
+        settings.versi_terbaru_customer
+        if aplikasi == "customer"
+        else settings.versi_terbaru_seller,
+    )
+    url_unduh = nilai_pengaturan(
+        db,
+        f"url_unduh_{aplikasi}",
+        settings.url_unduh_customer
+        if aplikasi == "customer"
+        else settings.url_unduh_seller,
+    )
     return {
         "aplikasi": aplikasi,
         "versi_saat_ini": versi,
         "versi_minimum": minimum,
         "wajib_update": wajib_update(versi, minimum),
+        # Aditif: aplikasi lama mengabaikan field ini. Popup update hanya
+        # muncul kalau versi terbaru lebih baru DAN url unduh terisi.
+        "versi_terbaru": terbaru,
+        "url_unduh": url_unduh,
+        "ada_versi_baru": bool(url_unduh) and wajib_update(versi, terbaru),
     }

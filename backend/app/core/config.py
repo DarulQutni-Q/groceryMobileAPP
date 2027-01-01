@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     fcm_service_account_file: str = ""
     versi_minimum_customer: str = "0.0.0"
     versi_minimum_seller: str = "0.0.0"
+    # Info rilis untuk popup update di aplikasi. Kosong = tidak ada popup.
+    # Baris pengaturan versi_terbaru_*/url_unduh_* meng-override env ini.
+    versi_terbaru_customer: str = ""
+    versi_terbaru_seller: str = ""
+    url_unduh_customer: str = ""
+    url_unduh_seller: str = ""
     xendit_api_key: SecretStr = SecretStr("")
     xendit_webhook_token: SecretStr = SecretStr("")
     auto_create_tables: bool = False

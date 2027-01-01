@@ -39,9 +39,31 @@ android {
         manifestPlaceholders["usesCleartextTraffic"] = "true"
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
+    signingConfigs {
+        create("release") {
+            // Rilis resmi WAJIB satu keystore bersama dari CI secret
+            // (KEYSTORE_PATH dll). Tanpa itu jatuh ke debug keystore
+            // laptop ini: cukup untuk uji local, TIDAK bisa update
+            // menimpa APK dari laptop lain karena tanda tangan beda.
+            val keystorePath = System.getenv("KEYSTORE_PATH")
+            if (!keystorePath.isNullOrEmpty()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            } else {
+                storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     flavorDimensions += "environment"

@@ -5,19 +5,39 @@ class CekVersi {
     required this.versiSaatIni,
     required this.versiMinimum,
     required this.wajibUpdate,
+    this.versiTerbaru = '',
+    this.urlUnduh = '',
+    this.adaVersiBaru = false,
   });
 
-  factory CekVersi.fromJson(Map<String, dynamic> json) => CekVersi(
-    aplikasi: json['aplikasi'] as String? ?? '',
-    versiSaatIni: json['versi_saat_ini'] as String? ?? '',
-    versiMinimum: json['versi_minimum'] as String? ?? '0.0.0',
-    wajibUpdate: json['wajib_update'] as bool? ?? false,
-  );
+  factory CekVersi.fromJson(Map<String, dynamic> json) {
+    final saatIni = json['versi_saat_ini'] as String? ?? '';
+    final terbaru = json['versi_terbaru'] as String? ?? '';
+    final url = json['url_unduh'] as String? ?? '';
+    return CekVersi(
+      aplikasi: json['aplikasi'] as String? ?? '',
+      versiSaatIni: saatIni,
+      versiMinimum: json['versi_minimum'] as String? ?? '0.0.0',
+      wajibUpdate: json['wajib_update'] as bool? ?? false,
+      versiTerbaru: terbaru,
+      urlUnduh: url,
+      // Backend lama tidak mengirim field ini: hitung sendiri dari versi
+      // terbaru + url, tetap fail-open kalau datanya tidak lengkap.
+      adaVersiBaru:
+          json['ada_versi_baru'] as bool? ??
+          (url.isNotEmpty && perluUpdate(saatIni, terbaru)),
+    );
+  }
 
   final String aplikasi;
   final String versiSaatIni;
   final String versiMinimum;
   final bool wajibUpdate;
+
+  /// Versi rilis terbaru dan alamat APK-nya (kosong = tidak ada popup).
+  final String versiTerbaru;
+  final String urlUnduh;
+  final bool adaVersiBaru;
 }
 
 /// Perbandingan semver di sisi klien (cerminan backend/services/versi.py).

@@ -26,3 +26,12 @@ def test_endpoint_default_tidak_menggerbang(client):
 
 def test_endpoint_aplikasi_tak_valid_ditolak(client):
     assert client.get("/versi-minimum", params={"aplikasi": "admin"}).status_code == 422
+
+
+def test_endpoint_info_rilis_default_kosong(client):
+    body = client.get(
+        "/versi-minimum", params={"aplikasi": "seller", "versi": "1.0.0"}
+    ).json()
+    assert body["versi_terbaru"] == ""
+    assert body["url_unduh"] == ""
+    assert body["ada_versi_baru"] is False

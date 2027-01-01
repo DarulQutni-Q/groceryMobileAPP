@@ -222,6 +222,25 @@ def daftar_promo(
     return list_response(db, layanan.daftar_promo(db, aktif), pagination)
 
 
+def _info_rilis(db, settings):
+    from app.services.versi import nilai_pengaturan
+
+    return {
+        "customer_terbaru": nilai_pengaturan(
+            db, "versi_terbaru_customer", settings.versi_terbaru_customer
+        ),
+        "seller_terbaru": nilai_pengaturan(
+            db, "versi_terbaru_seller", settings.versi_terbaru_seller
+        ),
+        "customer_url": nilai_pengaturan(
+            db, "url_unduh_customer", settings.url_unduh_customer
+        ),
+        "seller_url": nilai_pengaturan(
+            db, "url_unduh_seller", settings.url_unduh_seller
+        ),
+    }
+
+
 @router.get("/versi-minimum", response_model=VersiMinimumAdmin)
 def baca_versi_minimum(
     request: Request,
@@ -240,6 +259,7 @@ def baca_versi_minimum(
         "customer_sumber": sumber_c,
         "seller": seller,
         "seller_sumber": sumber_s,
+        **_info_rilis(db, settings),
     }
 
 
@@ -250,18 +270,37 @@ def ubah_versi_minimum(
     _: User = Depends(get_admin_user),
     db: Session = Depends(get_db),
 ):
-    for aplikasi, nilai in (
-        ("customer", data.customer),
-        ("seller", data.seller),
-    ):
+    perubahan = [
+        (f"versi_minimum_{aplikasi}", nilai, True)
+        for aplikasi, nilai in (
+            ("customer", data.customer),
+            ("seller", data.seller),
+        )
+    ] + [
+        (f"versi_terbaru_{aplikasi}", nilai, True)
+        for aplikasi, nilai in (
+            ("customer", data.customer_terbaru),
+            ("seller", data.seller_terbaru),
+        )
+    ] + [
+        (f"url_unduh_{aplikasi}", nilai, False)
+        for aplikasi, nilai in (
+            ("customer", data.customer_url),
+            ("seller", data.seller_url),
+        )
+    ]
+    for kunci, nilai, adalah_versi in perubahan:
         if nilai is None:
             continue
-        if parse_versi(nilai) is None:
-            raise HTTPException(400, f"Versi {aplikasi} tidak valid: {nilai}")
-        row = db.get(Pengaturan, f"versi_minimum_{aplikasi}")
+        if adalah_versi and nilai and parse_versi(nilai) is None:
+            raise HTTPException(400, f"Versi tidak valid: {nilai}")
+        if not adalah_versi and nilai and not nilai.startswith(
+            ("https://", "http://")
+        ):
+            raise HTTPException(400, f"URL unduh tidak valid: {nilai}")
+        row = db.get(Pengaturan, kunci)
         if row is None:
-            row = Pengaturan(kunci=f"versi_minimum_{aplikasi}", nilai=nilai)
-            db.add(row)
+            db.add(Pengaturan(kunci=kunci, nilai=nilai))
         else:
             row.nilai = nilai
     db.commit()
@@ -277,6 +316,7 @@ def ubah_versi_minimum(
         "customer_sumber": sumber_c,
         "seller": seller,
         "seller_sumber": sumber_s,
+        **_info_rilis(db, settings),
     }
 
 

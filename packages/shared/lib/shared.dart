@@ -21,6 +21,8 @@ export 'src/models/pembayaran.dart';
 export 'src/models/versi_minimum.dart';
 export 'src/api/versi_api.dart';
 export 'src/widgets/layar_versi_kedaluwarsa.dart';
+export 'src/widgets/popup_update.dart';
+export 'src/update/unduh_update.dart';
 export 'src/api/alamat_api.dart';
 export 'src/api/checkout_api.dart';
 export 'src/models/notifikasi.dart';
