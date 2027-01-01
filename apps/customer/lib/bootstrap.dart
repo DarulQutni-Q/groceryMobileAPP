@@ -4,7 +4,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
-import 'features/auth/presentation/gerbang_versi.dart';
 import 'features/auth/application/auth_provider.dart';
 
 Future<void> bootstrap(String flavor) async {
@@ -37,16 +36,7 @@ Future<void> bootstrap(String flavor) async {
               : dotenv.env['GOOGLE_CLIENT_ID'] ?? '',
         ),
       ],
-      child: const GerbangVersi(
-        aplikasi: 'customer',
-        // Rilis CI mengisi --dart-define=APP_VERSION=x.y.z. Run local
-        // memakai default ini, samakan dengan pubspec.yaml.
-        versiSaatIni: String.fromEnvironment(
-          'APP_VERSION',
-          defaultValue: '0.1.0',
-        ),
-        child: CustomerApp(),
-      ),
+      child: const CustomerApp(),
     ),
   );
 }
