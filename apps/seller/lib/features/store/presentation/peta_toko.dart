@@ -65,10 +65,9 @@ class _PetaTokoState extends State<PetaToko> {
                           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'com.daerul.seller',
                     ),
-                    const RichAttributionWidget(
-                      attributions: [
-                        TextSourceAttribution('OpenStreetMap contributors'),
-                      ],
+                    ExpandableAttributionLayer(
+                      expandedBuilder: (_) =>
+                          const Text('© OpenStreetMap contributors'),
                     ),
                   ],
                 ),

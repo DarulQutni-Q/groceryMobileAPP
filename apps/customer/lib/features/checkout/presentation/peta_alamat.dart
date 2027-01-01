@@ -154,10 +154,9 @@ class _PetaAlamatState extends State<PetaAlamat> {
                       userAgentPackageName:
                           'com.gardenmart.gardenmart_customer',
                     ),
-                    const RichAttributionWidget(
-                      attributions: [
-                        TextSourceAttribution('OpenStreetMap contributors'),
-                      ],
+                    ExpandableAttributionLayer(
+                      expandedBuilder: (_) =>
+                          const Text('© OpenStreetMap contributors'),
                     ),
                   ],
                 ),
