@@ -38,6 +38,7 @@ from app.schemas.promo import PromoResponse
 from app.schemas.toko import StatusUpdate, TokoResponse
 from app.schemas.voucher import VoucherResponse
 from app.services import admin as layanan
+from app.services.fcm import send_push
 from app.services.pagination import Pagination, list_response, pagination_params
 from app.services.versi import parse_versi
 
@@ -356,3 +357,42 @@ def kesehatan(
         "versi_minimum_customer": customer,
         "versi_minimum_seller": seller,
     }
+
+@router.post("/notifikasi-tes")
+def notifikasi_tes(
+    request: Request,
+    _: User = Depends(get_admin_user),
+    db: Session = Depends(get_db),
+):
+    """Kirim push tes ke semua pengguna yang token FCM-nya terdaftar.
+
+    Buat membuktikan jalur notifikasi hidup tanpa menunggu pesanan.
+    Pengguna tanpa token dilewati dan dihitung terpisah.
+    """
+    settings = request.app.state.settings
+    pengguna = db.scalars(select(User)).all()
+    terkirim = 0
+    gagal = 0
+    tanpa_token = 0
+    for user in pengguna:
+        if not user.fcm_token:
+            tanpa_token += 1
+            continue
+        try:
+            send_push(
+                user.fcm_token,
+                "Tes notifikasi",
+                "!test dari admin GardenMart",
+                settings,
+                data={"jenis": "tes"},
+            )
+            terkirim += 1
+        except Exception:
+            gagal += 1
+    return {
+        "terkirim": terkirim,
+        "gagal": gagal,
+        "tanpa_token": tanpa_token,
+        "total_pengguna": len(pengguna),
+    }
+
