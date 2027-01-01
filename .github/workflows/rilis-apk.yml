@@ -74,7 +74,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           flutter pub get
-          flutter build apk --flavor dev --release \
+          flutter build apk --flavor dev --release --split-per-abi \
             --build-name "${{ inputs.versi_customer }}" \
             --build-number "${{ inputs.build_customer }}" \
             --dart-define=APP_VERSION=${{ inputs.versi_customer }}
@@ -87,7 +87,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           flutter pub get
-          flutter build apk --flavor dev --release \
+          flutter build apk --flavor dev --release --split-per-abi \
             --build-name "${{ inputs.versi_seller }}" \
             --build-number "${{ inputs.build_seller }}" \
             --dart-define=APP_VERSION=${{ inputs.versi_seller }}
@@ -95,9 +95,11 @@ jobs:
       - name: Kumpulkan APK
         run: |
           mkdir -p dist
-          cp apps/customer/build/app/outputs/flutter-apk/app-dev-release.apk \
+          # Asset rilis hanya arm64-v8a: HP kelompok semuanya arm64 dan
+          # ukurannya jauh lebih kecil dari APK fat tiga ABI.
+          cp apps/customer/build/app/outputs/flutter-apk/app-arm64-v8a-dev-release.apk \
             dist/gardenmart-customer.apk
-          cp apps/seller/build/app/outputs/flutter-apk/app-dev-release.apk \
+          cp apps/seller/build/app/outputs/flutter-apk/app-arm64-v8a-dev-release.apk \
             dist/daclanari-seller.apk
           ls -lh dist
 
