@@ -19,18 +19,22 @@ def parse_versi(versi):
     return tuple(angka)
 
 
-def minimum_efektif(db, aplikasi, nilai_env):
-    """Nilai minimum yang berlaku: baris pengaturan mengalahkan env.
+def nilai_pengaturan(db, kunci, nilai_env):
+    """Nilai pengaturan yang berlaku: baris pengaturan mengalahkan env.
     Galat apa pun (mis. tabel belum ada) jatuh kembali ke env."""
     try:
         from app.models.pengaturan import Pengaturan
 
-        row = db.get(Pengaturan, f"versi_minimum_{aplikasi}")
+        row = db.get(Pengaturan, kunci)
     except Exception:
         return nilai_env
     if row is None or not row.nilai:
         return nilai_env
     return row.nilai
+
+
+def minimum_efektif(db, aplikasi, nilai_env):
+    return nilai_pengaturan(db, f"versi_minimum_{aplikasi}", nilai_env)
 
 
 def wajib_update(versi_saat_ini, versi_minimum):

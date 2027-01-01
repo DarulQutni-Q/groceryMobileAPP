@@ -83,6 +83,10 @@ class VersiMinimumAdmin(BaseModel):
     customer_sumber: str
     seller: str
     seller_sumber: str
+    customer_terbaru: str = ""
+    seller_terbaru: str = ""
+    customer_url: str = ""
+    seller_url: str = ""
 
 
 class VersiMinimumUpdate(BaseModel):
@@ -90,6 +94,10 @@ class VersiMinimumUpdate(BaseModel):
 
     customer: str | None = Field(default=None, max_length=20)
     seller: str | None = Field(default=None, max_length=20)
+    customer_terbaru: str | None = Field(default=None, max_length=20)
+    seller_terbaru: str | None = Field(default=None, max_length=20)
+    customer_url: str | None = Field(default=None, max_length=512)
+    seller_url: str | None = Field(default=None, max_length=512)
 
 
 class KesehatanAdmin(BaseModel):
