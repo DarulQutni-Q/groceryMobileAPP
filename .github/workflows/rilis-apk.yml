@@ -60,6 +60,9 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          # Pin sama dengan laptop kelompok. Flutter stable terbaru
+          # menolak AGP 9.1.0 proyek ini, minta minimal 9.1.1.
+          flutter-version: 3.47.7
           channel: stable
           cache: true
 
