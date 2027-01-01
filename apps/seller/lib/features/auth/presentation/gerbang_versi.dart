@@ -4,10 +4,10 @@ import 'package:grocery_shared/shared.dart';
 
 import '../application/auth_provider.dart';
 
-/// Gerbang force-update: sekali jalan saat aplikasi dibuka, cek
-/// /versi-minimum. Kalau server bilang wajib update, tampilkan layar blokir
-/// (tidak bisa ditutup) sampai user memperbarui APK. Galat apa pun
-/// (offline, server mati) = fail-open, aplikasi jalan seperti biasa.
+/// Gerbang versi: sekali jalan saat aplikasi dibuka, cek /versi-minimum.
+/// Di bawah versi minimum = layar blokir. Ada versi terbaru tapi belum
+/// wajib = popup update yang bisa ditunda. Galat apa pun (offline,
+/// server mati) = fail-open, aplikasi jalan seperti biasa.
 class GerbangVersi extends ConsumerStatefulWidget {
   const GerbangVersi({
     super.key,
@@ -29,14 +29,8 @@ class GerbangVersi extends ConsumerStatefulWidget {
 }
 
 class _GerbangVersiState extends ConsumerState<GerbangVersi> {
-  bool _wajib = false;
-  String _minimum = '';
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_cek);
-  }
+  CekVersi? _hasil;
+  bool _popupSudahTampil = false;
 
   Future<void> _cek() async {
     final api = widget.api ?? VersiApi(ref.read(apiClientProvider));
@@ -47,19 +41,34 @@ class _GerbangVersiState extends ConsumerState<GerbangVersi> {
       hasil = null;
     }
     if (!mounted) return;
-    setState(() {
-      _wajib = hasil?.wajibUpdate ?? false;
-      _minimum = hasil?.versiMinimum ?? '';
-    });
+    setState(() => _hasil = hasil);
+    if (hasil != null &&
+        !hasil.wajibUpdate &&
+        hasil.adaVersiBaru &&
+        !_popupSudahTampil) {
+      _popupSudahTampil = true;
+      // Tunggu frame pertama aplikasi tampil, baru popup di atasnya.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) tampilkanPopupUpdate(context, cek: hasil!);
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_cek);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_wajib) return widget.child;
+    final hasil = _hasil;
+    if (hasil == null || !hasil.wajibUpdate) return widget.child;
     return LayarVersiKedaluwarsa(
       versiSaatIni: widget.versiSaatIni,
-      versiMinimum: _minimum,
+      versiMinimum: hasil.versiMinimum,
       onPeriksaLagi: _cek,
+      cek: hasil,
     );
   }
 }

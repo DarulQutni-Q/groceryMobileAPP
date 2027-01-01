@@ -31,8 +31,12 @@ Future<void> bootstrap(String flavor) async {
       ],
       child: const GerbangVersi(
         aplikasi: 'seller',
-        // Samakan dengan pubspec.yaml (tanpa sufiks +build).
-        versiSaatIni: '1.0.0',
+        // Rilis CI mengisi --dart-define=APP_VERSION=x.y.z. Run local
+        // memakai default ini, samakan dengan pubspec.yaml.
+        versiSaatIni: String.fromEnvironment(
+          'APP_VERSION',
+          defaultValue: '1.0.0',
+        ),
         child: SellerApp(),
       ),
     ),
